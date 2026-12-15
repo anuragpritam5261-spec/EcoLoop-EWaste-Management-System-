@@ -1,0 +1,278 @@
+@startuml
+title E-Waste Collection System - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+' ===================== CORE E-WASTE CLASSES =====================
+
+class EWasteItem {
+  # itemId : string
+  # itemType : string
+  # category : string
+  # description : string
+  # weight : double
+  --
+  + EWasteItem()
+  + EWasteItem(id, type, cat, desc, w)
+  + EWasteItem(other)
+  + ~EWasteItem()
+  + display_info() : void
+  + getItemId() : string
+  + getItemType() : string
+  + getdes() : string
+  + getWeight() : double
+  + getCategory() : string
+  + operator double() : double
+  + operator<<(out, item) : ostream&
+}
+
+class Phone {
+  # brand : string
+  # model : string
+  # storage : int
+  --
+  + Phone()
+  + Phone(id, type, cat, desc, w, b, m, s)
+  + Phone(other)
+  + display_info() : void
+  + getBrand() : string
+  + getModel() : string
+  + getStorage() : int
+}
+
+class SmartPhone {
+  - operatingSystem : string
+  --
+  + SmartPhone()
+  + SmartPhone(id, type, cat, desc, w, b, m, s, os)
+  + SmartPhone(other)
+  + display_info() : void {final}
+  + getOperatingSystem() : string
+}
+
+class Laptop {
+  - brand : string
+  - model : string
+  - ram : int
+  --
+  + Laptop()
+  + Laptop(id, type, cat, desc, w, b, m, r)
+  + Laptop(other)
+  + display_info() : void
+  + getBrand() : string
+  + getModel() : string
+  + getRAM() : int
+}
+
+class Battery {
+  - batteryType : string
+  - capacity : double
+  --
+  + Battery()
+  + Battery(id, type, cat, desc, w, bt, cap)
+  + Battery(other)
+  + display_info() : void
+  + getBatteryType() : string
+  + getCapacity() : double
+}
+
+class charger {
+  - mfgDate : int
+  - capacity : int
+  - chargecap(capacity : int) : void
+}
+
+EWasteItem <|-- Phone
+Phone <|-- SmartPhone
+EWasteItem <|-- Laptop
+EWasteItem <|-- Battery
+
+' Virtual inheritance as declared in the source code
+note right of Phone
+  SmartPhone inherits Phone
+  using virtual inheritance.
+end note
+note right of Laptop
+  Laptop virtually inherits
+  EWasteItem.
+end note
+
+' charger inherits both Laptop and Phone
+Laptop <|-- charger
+Phone <|-- charger
+note bottom of charger
+  Multiple inheritance.
+  This class is declared in the
+  source but is not used by main().
+end note
+
+' ===================== CONVERSION CLASS =====================
+
+class RecycledMaterial {
+  - materialId : string
+  - materialCategory : string
+  - weight : double
+  --
+  + RecycledMaterial()
+  + RecycledMaterial(item : EWasteItem)
+  + display() : void
+}
+
+EWasteItem ..> RecycledMaterial : conversion constructor
+
+' ===================== PICKUP CLASSES =====================
+
+class Status {
+  - statusId : int
+  - statusName : string
+  --
+  + Status()
+  + Status(name : string)
+  + Status(id : int, name : string)
+  + Status(other)
+  + getStatusName() : string
+  + setStatus(name : string) : void
+  + displayStatus() : void
+}
+
+class PickupRequest {
+  - requestId : int
+  - address : string
+  - status : Status
+  - schedule : PickupSchedule
+  --
+  + PickupRequest()
+  + PickupRequest(id, addr, s, ps)
+  + updateStatus(newStatus : string) : void
+  + getStatus() : string
+  + getRequestId() : int
+  + getAddress() : string
+  + getPickupDate() : string
+  + getPickupTime() : string
+  + displayRequest() : void
+}
+
+class "PickupRequest::PickupSchedule" as PickupSchedule {
+  - date : string
+  - time : string
+  --
+  + PickupSchedule()
+  + PickupSchedule(d : string, t : string)
+  + displaySchedule() : void
+  + getDate() : string
+  + getTime() : string
+}
+
+PickupRequest *-- Status : contains
+PickupRequest *-- PickupSchedule : contains / nested class
+
+' ===================== REWARD SERVICE =====================
+
+class RewardService {
+  - pointsPerKg : double
+  - bonusPoints : double
+  {static} - totalServices : int
+  --
+  + RewardService()
+  + RewardService(ppk : double, bp : double)
+  + RewardService(other)
+  {static} + showTotalServices() : void
+}
+
+' ===================== EXCEPTION HIERARCHY =====================
+
+class exception <<standard library>>
+
+class EwasteException {
+  # message : string
+  --
+  + EwasteException(msg : string)
+  + what() : const char*
+}
+
+class InvalidItemException {
+  + InvalidItemException(msg : string)
+}
+
+class PickUpException {
+  + PickUpException(msg : string)
+}
+
+class MyException {
+  - message : string
+  --
+  + MyException(msg : string)
+  + what() : string
+}
+
+class InvalidPickupException {
+  - message : string
+  --
+  + InvalidPickupException(msg : string)
+  + what() : string
+}
+
+exception <|-- EwasteException
+EwasteException <|-- InvalidItemException
+EwasteException <|-- PickUpException
+
+' These two custom exception classes do not inherit std::exception
+note right of MyException
+  Independent user-defined exception.
+  Does not inherit std::exception.
+end note
+note right of InvalidPickupException
+  Independent user-defined exception.
+  Does not inherit std::exception.
+end note
+
+' ===================== TEMPLATE CLASS =====================
+
+class "EData<T>" as EDataT <<template>> {
+  - data : T
+  --
+  + EData(d : T)
+}
+
+note right of EDataT
+  Template class instantiated in
+  the demo with int, string and double.
+end note
+
+' ===================== FILE / INPUT OPERATIONS =====================
+
+class "Global Functions" as GlobalFunctions {
+  + processPickup(id : int) : void
+  + readLine(prompt : string) : string
+  + readInt(prompt : string) : int
+  + readDouble(prompt : string) : double
+  + saveItems(items : vector<EWasteItem*>) : void
+  + loadItems(items : vector<EWasteItem*>) : void
+  + main() : int
+}
+
+GlobalFunctions ..> EWasteItem : creates / reads / saves
+GlobalFunctions ..> Phone : creates / loads
+GlobalFunctions ..> SmartPhone : creates / loads
+GlobalFunctions ..> Laptop : creates / loads
+GlobalFunctions ..> Battery : creates / loads
+GlobalFunctions ..> PickupRequest : creates / manages
+GlobalFunctions ..> RewardService : uses
+GlobalFunctions ..> RecycledMaterial : converts to
+GlobalFunctions ..> EDataT : demonstrates
+GlobalFunctions ..> InvalidPickupException : catches
+GlobalFunctions ..> InvalidItemException : throws
+GlobalFunctions ..> PickUpException : throws
+GlobalFunctions ..> MyException : throws
+
+note bottom of GlobalFunctions
+  The program stores items in
+  vector<EWasteItem*> and pickup
+  requests in vector<PickupRequest>.
+  Item records are persisted in
+  ewaste_items.txt.
+end note
+
+@enduml
